@@ -4,15 +4,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Checkbox from "@mui/material/Checkbox";
 import Container from "@mui/material/Container";
 import FormControl from "@mui/material/FormControl";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import FormHelperText from "@mui/material/FormHelperText";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import ElderlyOutlinedIcon from "@mui/icons-material/ElderlyOutlined";
@@ -112,7 +111,6 @@ export default function GetQuoteForm({
   const [moveType, setMoveType] = useState("");
   const [details, setDetails] = useState(initialDetails);
   const [errors, setErrors] = useState({});
-  const [allowAdsMeasurement, setAllowAdsMeasurement] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sendError, setSendError] = useState(false);
 
@@ -184,7 +182,7 @@ export default function GetQuoteForm({
     }
 
     try {
-      await trackQuoteConversion(move.value, cleanedDetails, allowAdsMeasurement);
+      await trackQuoteConversion(move.value);
     } finally {
       router.push("/form-submitted/thank-you");
     }
@@ -297,27 +295,27 @@ export default function GetQuoteForm({
             ))}
 
             <Typography variant="body2" className="mt-16">{quoteConsentText}</Typography>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={allowAdsMeasurement}
-                  onChange={(event) => setAllowAdsMeasurement(event.target.checked)}
-                  color="secondary"
-                />
-              }
-              label={
-                <Typography variant="body2">
-                  Allow Move Masters to share my hashed email and phone number with Google for ad measurement.
-                </Typography>
-              }
-              className="mt-8"
-            />
-            <Stack direction="row" spacing={2} className="mt-16">
-              <Button type="button" variant="outlined" disabled={loading} onClick={() => goToStep(1)}>
+            <div className={styles.formActions}>
+              <Button
+                type="button"
+                variant="text"
+                disabled={loading}
+                onClick={() => goToStep(1)}
+                startIcon={<ArrowBackRoundedIcon />}
+                className={styles.backButton}
+              >
                 Back
               </Button>
-              <Button type="submit" variant="contained" loading={loading}>Request a quote</Button>
-            </Stack>
+              <Button
+                type="submit"
+                variant="contained"
+                loading={loading}
+                endIcon={<ArrowForwardRoundedIcon />}
+                className={styles.submitButton}
+              >
+                Get my free quote
+              </Button>
+            </div>
             {sendError && (
               <Alert severity="error" className="mt-16">
                 We couldn’t send your quote request. Please try again.
@@ -329,7 +327,7 @@ export default function GetQuoteForm({
           {sitePhone && (
             <a className={styles.callLink} href={sitePhone.url}>
               <LocalPhoneOutlinedIcon aria-hidden="true" />
-              <span>Prefer to talk? <strong>{sitePhone.label}</strong></span>
+              <span>Prefer to talk? <strong>Call {sitePhone.label}</strong></span>
             </a>
           )}
           <div className={styles.reassurance}>

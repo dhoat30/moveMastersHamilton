@@ -98,6 +98,73 @@
   }
 }
 
+.formActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.inputWrapper .backButton {
+  flex: none;
+  min-height: 52px;
+  padding: 12px 18px 12px 14px;
+  color: #564d66;
+  font-weight: 600;
+
+  :global(.MuiButton-startIcon) {
+    margin-right: 6px;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    background: #f3effc;
+    color: #1d1334;
+    transform: none;
+  }
+
+  &:hover :global(.MuiButton-startIcon) {
+    transform: translateX(-2px);
+  }
+}
+
+.inputWrapper .submitButton {
+  flex: 1;
+  min-height: 52px;
+  padding-inline: 24px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px rgba(79, 51, 255, 0.28);
+
+  :global(.MuiButton-endIcon) {
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    box-shadow: 0 14px 30px rgba(79, 51, 255, 0.34);
+  }
+
+  &:hover :global(.MuiButton-endIcon) {
+    transform: translateX(3px);
+  }
+}
+
+.inputWrapper .backButton:focus-visible,
+.inputWrapper .submitButton:focus-visible {
+  outline: 3px solid #5933b2;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inputWrapper .backButton,
+  .inputWrapper .submitButton,
+  .inputWrapper .backButton :global(.MuiButton-startIcon),
+  .inputWrapper .submitButton :global(.MuiButton-endIcon) {
+    transition: none;
+    transform: none !important;
+  }
+}
+
 .quoteSupport {
   margin-top: 12px;
   text-align: center;
@@ -110,18 +177,24 @@
   justify-content: center;
   gap: 8px;
   padding-block: 8px;
-  color: #492490;
+  color: #6b6180;
   font-size: 0.94rem;
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: 500;
   text-underline-offset: 4px;
+
+  strong {
+    color: #492490;
+    font-weight: 750;
+  }
 
   svg {
     flex: none;
+    color: #5933b2;
     font-size: 1.2rem;
   }
 
-  &:hover {
+  &:hover strong {
     text-decoration: underline;
   }
 
