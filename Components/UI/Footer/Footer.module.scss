@@ -1,99 +1,328 @@
-.footerSection { 
-  background: var(--light-surface-container-high);
-margin-top: -1px;
-    .footerWrapper {
-      padding: 40px 0;
-        display: grid;
-        gap: 40px;
-        justify-content: center;
-        grid-template-columns: 400px 400px ;
+$ink: #1d1334;
+$body: #564d66;
+$muted: #7a7090;
+$brand: #5933b2;
+$brand-dark: #492490;
+$action: #4f33ff;
+$line: #e4dcf3;
 
-        @media (max-width: 1366px) {
-          gap: 24px;
-        }
-     
-        @media (max-width: 1000px) {
-          gap: 32px;
-          grid-template-columns: 250px 1fr 1fr;
-        }
-        @media (max-width: 900px) {
-          padding: 32px 0;
-        }
-        @media (max-width: 800px) {
-          gap: 32px;
-          grid-template-columns: 1fr 1fr;
-        }
-        @media (max-width: 500px) {
-          gap: 24px;
-          grid-template-columns: 1fr;
-        }
-        .linksContainer {
-          .menuList {
-            list-style: none !important;
-            padding: 0;
-            .link {
-              display: block;
-              margin: 0;
-              padding: 6px 0;
-              &:hover {
-                color: var(--light-secondary);
-              }
-            }
-          }
-        }
+.footer {
+  padding-block-start: clamp(40px, 6vw, 72px);
+  border-top: 1px solid $line;
+  background: linear-gradient(180deg, #faf8ff 0%, #f3effd 100%);
+  color: $body;
+}
 
-        .certificationsLogos{ 
-          grid-template-columns: 1fr 1fr 1fr;
-          @media(max-width:600px){ 
-                      grid-template-columns: 1fr 1fr 1fr 1fr;
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
-          }
-        }
-  .contactWrapper {
-    /* @media (max-width: 900px) {
-      grid-column: span 2;
-    } */
+// Call to action band
 
-    .socialWrapper {
-      margin-top: 24px;
-      .social-links {
-        .link {
-          margin: 0 8px 0 0;
-          &:hover {
-            svg {
-              path {
-                fill: var(--light-secondary);
-              }
-            }
-          }
-        }
-      }
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: clamp(24px, 3.5vw, 40px);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 100% 0%, rgba(255, 255, 255, 0.18) 0%, transparent 55%),
+    linear-gradient(120deg, #3b1d86 0%, $brand 100%);
+  box-shadow: 0 20px 48px rgba(59, 29, 134, 0.25);
+  color: #fff;
+
+  @media (max-width: 800px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.ctaTitle {
+  margin: 0;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.ctaText {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.ctaActions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.ctaButton {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: $brand-dark;
+  font-weight: 750;
+  box-shadow: 0 8px 20px rgba(20, 8, 50, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  svg {
+    font-size: 1.15rem;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(20, 8, 50, 0.28);
+  }
+
+  &:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.ctaPhone {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 700;
+  text-underline-offset: 4px;
+
+  svg {
+    font-size: 1.2rem;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.ctaButton:focus-visible,
+.ctaPhone:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+// Columns
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 40px;
+  padding-block: clamp(40px, 5vw, 64px);
+
+  @media (max-width: 1000px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    .brand {
+      grid-column: 1 / -1;
     }
   }
-      }
+
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.contactInfoWrapper{ 
-   .flex{ }
-}
-.contactContainer{ 
-
+.brand {
+  max-width: 340px;
 }
 
-.copyrightWrapper{ 
-  background: var(--light-surface-container-highest); 
-  border-top: 1px solid var(--light-outline-variant); 
+.logo {
+  display: inline-block;
+
+  img {
+    display: block;
+    width: 120px;
+    height: auto;
+    // The logo file has a white background; blend it into the footer tint.
+    mix-blend-mode: multiply;
+  }
 }
 
-.fabPhone{ 
+.brandText {
+  margin: 16px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
 
-  position: fixed !important; 
-  bottom: 80px !important; /* Adjust vertical position */
+.columnTitle {
+  margin: 0 0 14px;
+  color: $ink;
+  font-family: var(--font-manrope), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.columnText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.textLink {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  color: $body;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: $brand-dark;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.contactItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 5px;
+  color: $ink;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.45;
+
+  &:hover > span:last-child,
+  &:hover .address {
+    color: $brand-dark;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.contactIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  margin-block-start: -4px;
+  border-radius: 50%;
+  background: #ece5fd;
+  color: $brand;
+
+  svg {
+    font-size: 1rem;
+  }
+}
+
+.address {
+  font-style: normal;
+}
+
+.breakAnywhere {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.areaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 12px;
+  color: $brand-dark;
+  font-size: 0.95rem;
+  font-weight: 700;
+
+  svg {
+    font-size: 1.05rem;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+.textLink:focus-visible,
+.contactItem:focus-visible,
+.areaLink:focus-visible,
+.logo:focus-visible {
+  outline: 3px solid $brand;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+// Bottom bar
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 20px;
+  border-top: 1px solid $line;
+  color: $muted;
+  font-size: 0.85rem;
+
+  p {
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    // Leave room for the floating call button.
+    padding-block-end: 96px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctaButton,
+  .ctaButton svg,
+  .areaLink svg,
+  .textLink {
+    transition: none;
+  }
+
+  .ctaButton:hover {
+    transform: none;
+  }
+}
+
+.fabPhone {
+  position: fixed !important;
+  bottom: 80px !important;
   right: 8px;
-  width: 60px !important; 
-  height: 60px !important; 
+  width: 60px !important;
+  height: 60px !important;
   background-image: linear-gradient(92.06deg, rgb(94, 106, 184) 42.78%, rgb(43, 122, 191) 100%);
-  @media(min-width: 900px) {
+
+  @media (min-width: 900px) {
     display: none !important;
   }
 }

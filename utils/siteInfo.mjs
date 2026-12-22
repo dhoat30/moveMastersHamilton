@@ -17,3 +17,6 @@ export const googleBusinessProfileUrl = `https://www.google.com/maps/search/?${n
   query: "Move Masters Hamilton",
   query_place_id: googlePlaceId,
 })}`;
+
+export const siteEmail = "movemasterswk@gmail.com";
+export const siteAddress = process.env.NEXT_PUBLIC_ADDRESS?.trim() || null;

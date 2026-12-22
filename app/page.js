@@ -4,10 +4,11 @@ import RowSection from "@/Components/UI/Layout/Sections/RowSection/RowSection";
 import Footer from "@/Components/UI/Footer/Footer";
 import GoogleReviewsCarousel from "@/Components/UI/GoogleReviews/GoogleReviewsCarousel";
 import googleReviews from "@/data/google-reviews.json";
+import AreasCovered from "@/Components/UI/AreasCovered/AreasCovered";
 import { siteName, sitePhone } from "@/utils/siteInfo.mjs";
 
 const description =
-  "Move Masters helps households and businesses move around Hamilton and across New Zealand. Get a free quote for your move.";
+  "Hamilton house movers. Two movers and a truck for $65 per half hour, with packing help and furniture protection. Get a free moving quote.";
 
 const truckPhoto = {
   url: "/move-masters-moving-truck.png",
@@ -17,10 +18,11 @@ const truckPhoto = {
 };
 
 export const metadata = {
+  title: `House Movers Hamilton | ${siteName}`,
   description,
   alternates: { canonical: "/" },
   openGraph: {
-    title: `${siteName} Hamilton`,
+    title: `House Movers Hamilton | ${siteName}`,
     description,
     siteName,
     url: "/",
@@ -49,8 +51,8 @@ export default function Home() {
       <Header />
       <main>
         <FormSection
-          title={<>Hamilton movers.<span>New Zealand wide.</span></>}
-          description="From a single item to a full house or office, Move Masters handles the heavy lifting."
+          title={<>Hamilton house movers.<span>Moved with care.</span></>}
+          description="From flats to family homes, our Hamilton team wraps, loads and moves your furniture safely to your new place."
           phone={sitePhone}
           usp={{
             text_usp: [
@@ -84,6 +86,7 @@ export default function Home() {
           }}
         />
         <GoogleReviewsCarousel data={googleReviews.reviews} />
+        <AreasCovered />
       </main>
       <Footer />
     </>
