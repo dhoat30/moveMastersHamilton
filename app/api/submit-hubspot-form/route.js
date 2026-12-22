@@ -1,6 +1,7 @@
 
 
 import { NextResponse } from 'next/server'
+import { quoteConsentText } from '@/utils/getQuoteFormData';
 const HUBSPOT_API_KEY = process.env.HUBSPOT_API_KEY;
 const HUBSPOT_PORTAL_ID = process.env.HUBSPOT_PORTAL_ID;
 
@@ -12,17 +13,10 @@ export async function POST(req, res) {
         "submittedAt": new Date().getTime(),
         "fields": hubspotFormObject,
 
-        "legalConsentOptions": { // Include this object when GDPR options are enabled
+        "legalConsentOptions": {
             "consent": {
                 "consentToProcess": true,
-                "text": "I agree to allow Example Company to store and process my personal data.",
-                "communications": [
-                    {
-                        "value": true,
-                        "subscriptionTypeId": 999,
-                        "text": "I agree to receive marketing communications from Example Company."
-                    }
-                ]
+                "text": quoteConsentText
             }
         }
     })
@@ -40,10 +34,9 @@ export async function POST(req, res) {
 
     try {
         // submit form
-        let response = await fetch(`https://api.hsforms.com/submissions/v3/integration/secure/submit/${HUBSPOT_PORTAL_ID}/${hubspotFormID}`, postOptions)
-        response = await response.json();
-
-        return NextResponse.json({ message: "This Worked", success: true, data: response });
+        const response = await fetch(`https://api.hsforms.com/submissions/v3/integration/secure/submit/${HUBSPOT_PORTAL_ID}/${hubspotFormID}`, postOptions);
+        const data = await response.json().catch(() => null);
+        return NextResponse.json({ success: response.ok, data });
     } catch (error) {
         console.error(error);
         // const err = await error.json();

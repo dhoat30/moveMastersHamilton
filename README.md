@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Move Masters Hamilton
 
-## Getting Started
+Website and moving quote form for Move Masters, based in Hamilton, New Zealand.
 
-First, run the development server:
+## Local development
 
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+The homepage copy and assets are maintained in `app/page.js` and `public/`. Business identity and the Google Business Profile URL are in `utils/siteInfo.mjs`. The sitemap and page metadata use `https://www.movemasters.nz` as the canonical origin by default, with `NEXT_PUBLIC_SITE_URL` available as an override.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Google Maps address suggestions, HubSpot, Mailgun and Google Tag Manager use their existing environment settings.
 
-## Learn More
+Set `NEXT_PUBLIC_PHONE` to the public Move Masters contact number in `.env` or `.env.local`. The site uses it for the displayed number and click-to-call links.
 
-To learn more about Next.js, take a look at the following resources:
+## Sync Google reviews
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `SERPAPI_API_KEY` in `.env.local` or `.env`, then run `npm run sync:reviews` from the project directory. The sync fetches reviews for Move Masters’ Google listing and saves them to `data/google-reviews.json`. Set `DOWNLOAD_AVATARS=false` to skip downloading reviewer avatars.

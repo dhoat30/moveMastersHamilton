@@ -23,13 +23,14 @@ export default function RowSection({
   backgroundColor, 
   fontColor
 }) {
-  const imgPadding = (image.height / image.width) * 100;
+  const imgPadding = image && (image.height / image.width) * 100;
+  const textOnly = !image && !showBeforeAfterImages;
   const contentAlignment = imageAlignment === "left" ? "2 / 3" : "1 / 2";
   const gridTemplateColumns = imageAlignment === "left" ? "1fr  1fr" : "1fr 1fr"; 
   return (
     <section className={`${styles.section}`} id="services" style={{background: backgroundColor ? backgroundColor : null}}>
       <Container maxWidth="xl">
-        <div className={`${styles.wrapper} `} style={{gridTemplateColumns: gridTemplateColumns}}>
+        <div className={`${styles.wrapper} ${textOnly ? styles.textOnly : ""}`} style={{gridTemplateColumns: gridTemplateColumns}}>
           <div
             className={`${styles.contentWrapper} `}
             style={{ gridColumn: contentAlignment }}
@@ -88,7 +89,7 @@ export default function RowSection({
                 data={{ beforeImage, afterImage }}
               />
             </div>
-          ) : (
+          ) : image && (
             <div
               className={`${styles.imageWrapper} image-wrapper`}
               style={{ paddingBottom: `${imgPadding}%` }}

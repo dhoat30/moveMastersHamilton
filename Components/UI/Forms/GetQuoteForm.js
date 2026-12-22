@@ -1,378 +1,346 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Input from "./InputFields/Input";
-import { getQuoteFormData } from "@/utils/getQuoteFormData";
-import { servicePropertyMap } from "@/utils/getQuoteFormData"; // Import the service mapping
+import { useEffect, useId, useRef, useState } from "react";
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import axios from "axios";
-import Alert from "@mui/material/Alert";
+import Checkbox from "@mui/material/Checkbox";
 import Container from "@mui/material/Container";
-import { useRouter } from "next/navigation";
+import FormControl from "@mui/material/FormControl";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import FormHelperText from "@mui/material/FormHelperText";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
+import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
+import ElderlyOutlinedIcon from "@mui/icons-material/ElderlyOutlined";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import LocalPhoneOutlinedIcon from "@mui/icons-material/LocalPhoneOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import axios from "axios";
+import { useRouter } from "next/navigation";
 import GoogleAutocomplete from "@/Components/GoogleMaps/GoogleAutoComplete";
-import styles from "./FormStyle.module.scss";
-import dayjs from "dayjs";
 import { useClickIds } from "@/hooks/useClickIds";
+import { getQuoteFormData, quoteConsentText, quoteMoveTypes } from "@/utils/getQuoteFormData";
+import { trackQuoteConversion } from "@/utils/trackQuoteConversion";
+import { sitePhone } from "@/utils/siteInfo.mjs";
+import Input from "./InputFields/Input";
+import styles from "./FormStyle.module.scss";
+
+const clickIdFields = {
+  hs_google_click_id: "gclid",
+  gbraid: "gbraid",
+  wbraid: "wbraid",
+  gads_campaign_id: "gads_campaign_id",
+  gads_adgroup_id: "gads_adgroup_id",
+  gads_ad_id: "gads_ad_id",
+  campaign_name: "campaign_name",
+  adgroup_name: "adgroup_name",
+  ad_name: "ad_name",
+  utm_term: "utm_term",
+  utm_matchtype: "utm_matchtype",
+  utm_network: "utm_network",
+  utm_device: "utm_device",
+  utm_content: "utm_content",
+  utm_source: "utm_source",
+  hs_facebook_click_id: "fbclid",
+  fbp: "fbp",
+  fbc: "fbc",
+  fb_campaign_id: "fb_campaign_id",
+  fb_platform: "fb_platform",
+  fb_ad_id: "fb_ad_id",
+  fb_adset_id: "fb_adset_id",
+  fb_site_source: "fb_site_source",
+};
+
+const initialDetails = Object.fromEntries(getQuoteFormData.map(({ id }) => [id, ""]));
+const moveIcons = {
+  single_item: Inventory2OutlinedIcon,
+  house: HomeOutlinedIcon,
+  office: BusinessOutlinedIcon,
+  senior_citizen: ElderlyOutlinedIcon,
+};
+
+function getQuotePayload(details, move, clickIds, formName) {
+  const fields = {
+    firstname: details.firstname,
+    email: details.email,
+    phone: details.phone,
+    property_type: move.propertyType,
+    services_required: move.label,
+    pick_up_address: details.pickUpAddress,
+    drop_off_address: details.dropOffAddress,
+    message: details.message,
+  };
+
+  return {
+    email: details.email,
+    formName,
+    message: [
+      `Move type: ${move.label}`,
+      `Moving from: ${details.pickUpAddress}`,
+      `Moving to: ${details.dropOffAddress}`,
+      `First name: ${details.firstname}`,
+      `Email: ${details.email}`,
+      `Phone: ${details.phone}`,
+      `Message: ${details.message}`,
+    ].join("\n"),
+    hubspotFormID: process.env.NEXT_PUBLIC_HUBSPOT_GET_QUOTE_FORM,
+    hubspotFormObject: [
+      ...Object.entries(clickIdFields).map(([name, key]) => ({ name, value: clickIds[key] || "" })),
+      ...Object.entries(fields).map(([name, value]) => ({ name, value })),
+    ],
+  };
+}
+
 export default function GetQuoteForm({
-  className,
-  formName = "Get a Quote Form",
-  title = "Get Your Free Quote",
+  className = "",
+  formName = "Move Masters quote request",
+  title = "Get a free moving quote",
   hideTitle = false,
 }) {
   const router = useRouter();
-  const [formData, setFormData] = useState({
-    firstname: "", // Default empty string to make it controlled
-    email: "",
-    phone: "",
-    address: "",
-    propertyType: "",
-    date: null,
-    pickUpAddress: "",
-    dropOffAddress: "",
-    service: [],
-    message: "",
-  });
-  const [errors, setErrors] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [error, setError] = useState(false);
-  const [newSubmission, setNewSubmission] = useState(false);
-  const [mapsLoaded, setMapsLoaded] = useState(false);
-  const [googleAdsAddress, setGoogleAdsAddress] = useState({
-    pickUpAddress: {},
-    dropOffAddress: {},
-  }); // For Google Ads conversion tracking
-  // click id
   const { clickIds } = useClickIds();
-  const handleChange = (id, value, isSelectMultiple) => {
-    let newValue = value.target ? value.target.value : value;
+  const id = useId();
+  const stepHeading = useRef(null);
+  const focusStep = useRef(false);
+  const sending = useRef(false);
+  const [step, setStep] = useState(1);
+  const [moveType, setMoveType] = useState("");
+  const [details, setDetails] = useState(initialDetails);
+  const [errors, setErrors] = useState({});
+  const [allowAdsMeasurement, setAllowAdsMeasurement] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [sendError, setSendError] = useState(false);
 
-    setFormData((prevFormData) => ({
-      ...prevFormData,
-      [id]: newValue,
-    }));
-
-    // Reset errors on change
-    if (errors[id]) {
-      setErrors({ ...errors, [id]: false });
+  useEffect(() => {
+    if (focusStep.current) {
+      stepHeading.current?.focus();
+      focusStep.current = false;
     }
-  };
+  }, [step]);
 
-  const handleBlur = (id, validationFunction) => {
-    if (!validationFunction(formData[id])) {
-      setErrors({ ...errors, [id]: true });
+  function goToStep(nextStep) {
+    focusStep.current = true;
+    setStep(nextStep);
+  }
+
+  function updateField(fieldId, value) {
+    setDetails((current) => ({ ...current, [fieldId]: value }));
+    setErrors((current) => current[fieldId] ? { ...current, [fieldId]: false } : current);
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending.current) return;
+
+    const move = quoteMoveTypes.find(({ value }) => value === moveType);
+    if (!move) {
+      setErrors({ moveType: true });
+      return;
     }
-  };
-
-  console.log(formData);
-  // Submit handler
-  const submitHandler = (e) => {
-    e.preventDefault(); // Prevent default form submission if using form tag
-
-    let allFieldsValid = true;
-    const newErrors = {};
-
-    // Loop through each field to check if it's required and valid
-    getQuoteFormData.forEach((field) => {
-      if (field.required) {
-        if (field.type === "chip") {
-          if (!formData[field.id] || formData[field.id].length === 0) {
-            newErrors[field.id] = true;
-            allFieldsValid = false;
-          }
-        } else if (
-          !formData[field.id] ||
-          !field.validation(formData[field.id])
-        ) {
-          newErrors[field.id] = true;
-          allFieldsValid = false;
-        }
-      }
-    });
-
-    setErrors(newErrors);
-    // If any required field is invalid, stop and don't make API calls
-    if (!allFieldsValid) {
-      return; // Stop the function if any field is invalid o  r empty
+    if (step === 1) {
+      goToStep(2);
+      return;
     }
 
-    const parts = formData.firstname.trim().split(/\s+/); // split by any whitespace
-    const firstName = parts[0] || "";
-    const lastName = parts.slice(1).join(" ") || ""; // everything after firstName
-
-    let formattedDate = dayjs(formData.datePicker).valueOf();
-
-    const dataPayload = {
-      email: formData.email,
-      formName: formName,
-      message: `First Name: ${formData.firstname} \nEmail: ${
-        formData.email
-      } \nPhone Number: ${formData.phone}
-      \nProperty Type: ${formData.propertyType}
-       \nServices Required: ${formData["service"].join(", ")} \n Message: ${
-         formData.message
-       } `,
-      hubspotFormID: process.env.NEXT_PUBLIC_HUBSPOT_GET_QUOTE_FORM,
-      hubspotFormObject: [
-        { name: "hs_google_click_id", value: clickIds.gclid || "" },
-        { name: "gbraid", value: clickIds.gbraid || "" },
-        { name: "wbraid", value: clickIds.wbraid || "" },
-        { name: "gads_campaign_id", value: clickIds.gads_campaign_id || "" },
-        { name: "gads_adgroup_id", value: clickIds.gads_adgroup_id || "" },
-        { name: "gads_ad_id", value: clickIds.gads_ad_id || "" },
-        { name: "campaign_name", value: clickIds.campaign_name || "" },
-        { name: "adgroup_name", value: clickIds.adgroup_name || "" },
-        { name: "ad_name", value: clickIds.ad_name || "" },
-        { name: "utm_term", value: clickIds.utm_term || "" },
-        { name: "utm_matchtype", value: clickIds.utm_matchtype || "" },
-        { name: "utm_network", value: clickIds.utm_network || "" },
-        { name: "utm_device", value: clickIds.utm_device || "" },
-        { name: "utm_content", value: clickIds.utm_content || "" },
-        { name: "utm_source", value: clickIds.utm_source || "" },
-        { name: "hs_facebook_click_id", value: clickIds.fbclid || "" },
-        { name: "fbp", value: clickIds.fbp || "" },
-        { name: "fbc", value: clickIds.fbc || "" },
-        { name: "fb_campaign_id", value: clickIds.fb_campaign_id || "" },
-        { name: "fb_platform", value: clickIds.fb_platform || "" },
-        { name: "fb_ad_id", value: clickIds.fb_ad_id || "" },
-        { name: "fb_adset_id", value: clickIds.fb_adset_id || "" },
-        { name: "fb_site_source", value: clickIds.fb_site_source || "" },
-
-        { name: "firstname", value: formData.firstname },
-        { name: "email", value: formData.email },
-        { name: "phone", value: formData.phone },
-        { name: "property_type", value: formData.propertyType },
-        { name: "services_required", value: formData["service"].join(", ") },
-        { name: "pick_up_address", value: formData.pickUpAddress },
-        { name: "drop_off_address", value: formData.dropOffAddress },
-        { name: "message", value: formData.message },
-      ],
-    };
-    setIsLoading(true);
-
-    // Hubspot config
-    var configHubspot = {
-      method: "post",
-      url: "/api/submit-hubspot-form",
-      headers: { "Content-Type": "application/json" },
-      data: dataPayload,
-    };
-    // Mailgun config
-    var configSendMail = {
-      method: "post",
-      url: "/api/sendmail",
-      headers: { "Content-Type": "application/json" },
-      data: dataPayload,
-    };
-
-    // const facebookData = {
-    //     method: 'post',
-    //     url: '/api/facebook-conversion-api',
-    //     headers: { 'Content-Type': 'application/json' },
-    //     data: {
-    //         data: {
-    //         event: "Lead",
-    //         firstName: formData.firstname,
-    //         email: formData.email,
-    //         phone: formData.phone,
-    //         county: "Bay of Plenty",
-    //         eventSourceUrl: window.location.href,
-    //         serviceRequested: formData['service'].join(", ")
-    //     }
-
-    //     }
-    // }
-
-    Promise.all([axios(configHubspot), axios(configSendMail)])
-      .then(function (response) {
-        console.log(response);
-        if (response[0].status === 200) {
-          setIsLoading(false);
-          setIsSuccess(true);
-          setNewSubmission(false);
-          setError(false);
-          if (typeof window !== "undefined" && window.dataLayer) {
-            window.dataLayer.push({
-              event: "quote_form_submission",
-              formName: "Moving Quote",
-              formData: {
-                firstName: firstName,
-                email: formData.email,
-                phone: formData.phone,
-                street: `${googleAdsAddress.pickUpAddress.streetNumber} ${googleAdsAddress.pickUpAddress.streetName}`,
-                city: googleAdsAddress.pickUpAddress.city,
-                region: googleAdsAddress.pickUpAddress.region,
-                postCode: googleAdsAddress.pickUpAddress.postalCode,
-                gclid: clickIds.gclid,
-                gbraid: clickIds.gbraid,
-                wbraid: clickIds.wbraid,
-                fbclid: clickIds.fbclid,
-                fbc: clickIds.fbc,
-                fbp: clickIds.fbp,
-              },
-            });
-          }
-          router.push("/form-submitted/thank-you");
-        } else {
-          setIsLoading(false);
-          setIsSuccess(false);
-          setError(true);
-          setNewSubmission(true);
-        }
-      })
-      .catch(function (error) {
-        console.log(error);
-        setIsLoading(false);
-        setIsSuccess(false);
-        setError(true);
-        setNewSubmission(true);
-      });
-  };
-
-  // Get the filtered service options based on propertyType
-  const getFilteredServiceOptions = () => {
-    if (formData.propertyType && servicePropertyMap[formData.propertyType]) {
-      return servicePropertyMap[formData.propertyType];
+    const invalidFields = getQuoteFormData.filter(
+      (field) => field.required && !field.validation(details[field.id]),
+    );
+    setErrors(Object.fromEntries(invalidFields.map((field) => [field.id, true])));
+    if (invalidFields.length) {
+      document.getElementById(`${id}-${invalidFields[0].id}`)?.focus();
+      return;
     }
-    return [];
-  };
 
-  // Initialize Google Maps script
-  const handleLoad = () => {
-    setMapsLoaded(true);
-  };
-  // is address field
-  const isAddressField = (id) => {
-    return ["address", "pickUpAddress", "dropOffAddress"].includes(id);
-  };
-  const formInputs = getQuoteFormData.map((field, index) => {
-    if (field.id === "service") {
-      const filteredOptions = getFilteredServiceOptions();
-      return (
-        <Input
-          lightTheme={true}
-          key={index}
-          label={field.label}
-          type={field.type}
-          value={formData[field.id]}
-          onChange={(newValue) =>
-            handleChange(field.id, newValue, field.multiple)
-          }
-          onBlur={
-            field.required ? () => handleBlur(field.id, field.validation) : null
-          }
-          required={field.required}
-          autoComplete={field.autoComplete}
-          isInvalid={errors[field.id]}
-          errorMessage={field.errorMessage}
-          options={filteredOptions}
-          multipleValue={field.multiple}
-        />
-      );
-    } else if (isAddressField(field.id)) {
-      return (
-        <React.Fragment key={field.id}>
-          <GoogleAutocomplete
-            className="mt-16"
-            label={field.label}
-            value={formData[field.id]} // pickUpAddress / dropOffAddress / address
-            onChange={(value) => handleChange(field.id, value, false)}
-            onSelect={(selectedAddress) => {
-              // When user selects an address from suggestions
-              setFormData((prevData) => ({
-                ...prevData,
-                [field.id]: selectedAddress.formattedAddress,
-              }));
-              setGoogleAdsAddress((prevData) => ({
-                ...prevData,
-                [field.id]: selectedAddress.unformattedAddress,
-              })); // Set the address for Google Ads conversion tracking
-              // Reset errors if any
-              if (errors[field.id]) {
-                setErrors({ ...errors, [field.id]: false });
-              }
-            }}
-            required={field.required}
-            autoComplete={field.autoComplete}
-            error={errors[field.id]}
-            helperText={errors[field.id] ? "Please enter a valid address" : ""}
-          />
-        </React.Fragment>
-      );
-    } else {
-      return (
-        <Input
-          lightTheme={true}
-          key={index}
-          label={field.label}
-          type={field.type}
-          value={formData[field.id]}
-          onChange={
-            field.type === "chip"
-              ? (newValue) => handleChange(field.id, newValue, field.multiple)
-              : (e) => handleChange(field.id, e, field.multiple)
-          }
-          onBlur={
-            field.required ? () => handleBlur(field.id, field.validation) : null
-          }
-          required={field.required}
-          autoComplete={field.autoComplete}
-          isInvalid={errors[field.id]}
-          errorMessage={field.errorMessage}
-          options={field.options}
-          multipleValue={field.multiple}
-          min={field.range && field.range.min}
-          max={field.range && field.range.max}
-          note={field.note && field.note}
-          id={field.id}
-        />
-      );
+    sending.current = true;
+    setLoading(true);
+    setSendError(false);
+
+    const cleanedDetails = Object.fromEntries(
+      Object.entries(details).map(([key, value]) => [key, value.trim()]),
+    );
+    const payload = getQuotePayload(cleanedDetails, move, clickIds, formName);
+    const deliveries = await Promise.allSettled([
+      axios.post("/api/submit-hubspot-form", payload),
+      axios.post("/api/sendmail", {
+        email: payload.email,
+        formName: payload.formName,
+        message: payload.message,
+      }),
+    ]);
+    const delivered = deliveries.some(
+      (delivery) => delivery.status === "fulfilled" && delivery.value.data?.success === true,
+    );
+
+    if (!delivered) {
+      sending.current = false;
+      setLoading(false);
+      setSendError(true);
+      return;
     }
-  });
+
+    try {
+      await trackQuoteConversion(move.value, cleanedDetails, allowAdsMeasurement);
+    } finally {
+      router.push("/form-submitted/thank-you");
+    }
+  }
 
   return (
-    <>
-      <Container
-        variant="div"
-        className={`${className} ${styles.container}`}
-        maxWidth="xl"
-      >
-        <Box sx={{ width: "100%" }}>
-          <React.Fragment>
-            <div className={`${styles.inputWrapper}`}>
-              {!hideTitle && (
-                <Typography
-                  variant="h4"
-                  component="h1"
-                  className="title mt-8 mb-8 center-align"
-                >
-                  {title}
-                </Typography>
-              )}
+    <Container className={`${className} ${styles.container}`} maxWidth="xl">
+      <Box component="form" noValidate onSubmit={handleSubmit} className={styles.inputWrapper}>
+        {!hideTitle && (
+          <Typography variant="h4" component="h2" className="title mt-8 mb-16 center-align">
+            {title}
+          </Typography>
+        )}
 
-              {formInputs}
+        <div className={styles.progress}>
+          <div className={styles.progressTrack} aria-hidden="true" data-step={step}>
+            <span />
+            <span />
+          </div>
+          <Typography variant="body2">Step {step} of 2</Typography>
+        </div>
+        <Typography
+          ref={stepHeading}
+          tabIndex={-1}
+          id={`${id}-step-heading`}
+          variant="h6"
+          component={hideTitle ? "h2" : "h3"}
+          className={styles.stepHeading}
+        >
+          {step === 1 ? "What are you moving?" : "Where are you moving?"}
+        </Typography>
 
-              <Button
-                // newSubmission={newSubmission}
-                onClick={submitHandler}
-                loading={isLoading}
-                // isSuccess={isSuccess}
-                variant="contained"
-                className="mt-16"
+        {step === 1 ? (
+          <>
+            <FormControl error={Boolean(errors.moveType)} fullWidth>
+              <RadioGroup
+                aria-labelledby={`${id}-step-heading`}
+                aria-describedby={errors.moveType ? `${id}-move-error` : undefined}
+                aria-required="true"
+                name={`${id}-move-type`}
+                value={moveType}
+                onChange={(event) => {
+                  setMoveType(event.target.value);
+                  setErrors({});
+                }}
+                className={styles.moveOptions}
               >
-                Submit now
-              </Button>
-              {error && (
-                <Alert sx={{ margin: "8px 0" }} severity="error">
-                  Something went wrong. Please Try again
-                </Alert>
+                {quoteMoveTypes.map((move) => {
+                  const Icon = moveIcons[move.value];
+                  return (
+                    <FormControlLabel
+                      key={move.value}
+                      value={move.value}
+                      className={styles.moveOption}
+                      control={<Radio size="small" color="primary" />}
+                      disableTypography
+                      label={
+                        <span className={styles.moveLabel}>
+                          <Icon aria-hidden="true" />
+                          <span>{move.label}</span>
+                        </span>
+                      }
+                    />
+                  );
+                })}
+              </RadioGroup>
+              {errors.moveType && (
+                <FormHelperText id={`${id}-move-error`}>Select the type of move you need.</FormHelperText>
               )}
-            </div>
-          </React.Fragment>
-        </Box>
-      </Container>
-    </>
+            </FormControl>
+            <Button
+              type="submit"
+              variant="contained"
+              endIcon={<ArrowForwardRoundedIcon />}
+              fullWidth
+              className={styles.continue}
+            >
+              Continue
+            </Button>
+          </>
+        ) : (
+          <>
+            {getQuoteFormData.map((field) => field.type === "address" ? (
+              <GoogleAutocomplete
+                key={field.id}
+                className="mt-16"
+                label={field.label}
+                value={details[field.id]}
+                onChange={(value) => updateField(field.id, value)}
+                onSelect={({ formattedAddress }) => updateField(field.id, formattedAddress)}
+              />
+            ) : (
+              <Input
+                key={field.id}
+                id={`${id}-${field.id}`}
+                lightTheme
+                label={field.label}
+                type={field.type}
+                value={details[field.id]}
+                onChange={(event) => updateField(field.id, event.target.value)}
+                onBlur={field.required ? (event) => setErrors((current) => ({
+                  ...current,
+                  [field.id]: !field.validation(event.target.value),
+                })) : undefined}
+                required={field.required}
+                autoComplete={field.autoComplete}
+                isInvalid={Boolean(errors[field.id])}
+                errorMessage={field.errorMessage}
+              />
+            ))}
+
+            <Typography variant="body2" className="mt-16">{quoteConsentText}</Typography>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={allowAdsMeasurement}
+                  onChange={(event) => setAllowAdsMeasurement(event.target.checked)}
+                  color="secondary"
+                />
+              }
+              label={
+                <Typography variant="body2">
+                  Allow Move Masters to share my hashed email and phone number with Google for ad measurement.
+                </Typography>
+              }
+              className="mt-8"
+            />
+            <Stack direction="row" spacing={2} className="mt-16">
+              <Button type="button" variant="outlined" disabled={loading} onClick={() => goToStep(1)}>
+                Back
+              </Button>
+              <Button type="submit" variant="contained" loading={loading}>Request a quote</Button>
+            </Stack>
+            {sendError && (
+              <Alert severity="error" className="mt-16">
+                We couldn’t send your quote request. Please try again.
+              </Alert>
+            )}
+          </>
+        )}
+        <div className={styles.quoteSupport}>
+          {sitePhone && (
+            <a className={styles.callLink} href={sitePhone.url}>
+              <LocalPhoneOutlinedIcon aria-hidden="true" />
+              <span>Prefer to talk? <strong>{sitePhone.label}</strong></span>
+            </a>
+          )}
+          <div className={styles.reassurance}>
+            <Typography variant="body2">Honest advice · Free quote · No obligation</Typography>
+            <Typography variant="body2" className={styles.privacyNote}>
+              <LockOutlinedIcon aria-hidden="true" />
+              Your enquiry goes to the Move Masters team.
+            </Typography>
+          </div>
+        </div>
+      </Box>
+    </Container>
   );
 }

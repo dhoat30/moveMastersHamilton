@@ -38,6 +38,7 @@ export default function BlogCard({
   const formattedDate = `${publishedDate.getDate()} ${
     months[publishedDate.getMonth()]
   }, ${publishedDate.getFullYear()}`;
+  const authorImageUrl = typeof profilePic === "string" ? profilePic : profilePic?.url;
 
   return (
     <Paper className={`${styles.section} `} variant="outlined" >
@@ -56,14 +57,11 @@ export default function BlogCard({
         </Box>
       </Link>
       <div className={`${styles.metaInfoWrapper}`}>
-        <div className={`${styles.profilePicWrapper}`}>
-          <Image
-            src="https://data.webduel.co.nz/wp-content/uploads/2024/05/IMG_3022-scaled-e1715077130872-300x300-1-e1715560169333.jpg"
-            alt="Gurpreet Singh Dhoat's Photo"
-            fill
-            className={`${styles.img}`}
-          />
-        </div>
+        {authorImageUrl && (
+          <div className={styles.profilePicWrapper}>
+            <Image src={authorImageUrl} alt="" fill className={styles.img} />
+          </div>
+        )}
         <div className={`${styles.textWrapper}`}>
           <Typography
             variant="body2"

@@ -1,8 +1,9 @@
+import { sitePhone } from "@/utils/siteInfo.mjs";
+
 export const contactInfo = {
   info: [
-    {
-      url: "tel:022 681 6100",
-      label: "022 681 6100",
+    sitePhone && {
+      ...sitePhone,
       icon: {
         url: "/phone.png",
         alt: "phone icon",
@@ -16,5 +17,5 @@ export const contactInfo = {
         alt: "Email icon",
       },
     },
-  ],
+  ].filter(Boolean),
 };

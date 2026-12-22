@@ -1,96 +1,91 @@
-export const revalidate = 2592000; // applies to both page and metadata
-
 import Header from "@/Components/UI/Header/Header";
-import {
-  getSinglePostData,
-  getGoogleReviews,
-  getOptions,
-} from "@/utils/fetchData";
+import FormSection from "@/Components/UI/Layout/Sections/FormSection/FormSection";
+import RowSection from "@/Components/UI/Layout/Sections/RowSection/RowSection";
 import Footer from "@/Components/UI/Footer/Footer";
-import Layout from "@/Components/UI/Layout/Layout";
-
 import GoogleReviewsCarousel from "@/Components/UI/GoogleReviews/GoogleReviewsCarousel";
-export async function generateMetadata(props, parent) {
-  // read route params
+import googleReviews from "@/data/google-reviews.json";
+import { siteName, sitePhone } from "@/utils/siteInfo.mjs";
 
-  // fetch data
-  const data = await getSinglePostData(
-    "move-masters",
-    "/wp-json/wp/v2/moving-company",
-  );
+const description =
+  "Move Masters helps households and businesses move around Hamilton and across New Zealand. Get a free quote for your move.";
 
-  // optionally access and extend (rather than replace) parent metadata
-  const previousImages = (await parent).openGraph?.images || [];
-  if (data.length > 0) {
-    const seoData = data[0].yoast_head_json;
-    return {
-      title: seoData?.title,
-      description: seoData?.description,
-      metadataBase: new URL(process.env.siteUrl),
-      openGraph: {
-        title: seoData?.title,
-        description: seoData?.description,
-        url: process.env.siteUrl,
-        siteName: process.env.siteName,
-        images: [
-          {
-            url: seoData?.og_image && seoData?.og_image[0]?.url,
-            width: 800,
-            height: 600,
-          },
-          {
-            url: seoData?.og_image && seoData?.og_image[0].url,
-            width: 1800,
-            height: 1600,
-          },
-        ],
-        type: "website",
-      },
-    };
-  }
-}
+const truckPhoto = {
+  url: "/move-masters-moving-truck.png",
+  alt: "A Move Masters mover loading a truck",
+  width: 1024,
+  height: 575,
+};
 
-export default async function Home() {
-  const data = await getSinglePostData(
-    "move-masters",
-    "/wp-json/wp/v2/moving-company",
-  );
+export const metadata = {
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: `${siteName} Hamilton`,
+    description,
+    siteName,
+    url: "/",
+    type: "website",
+    locale: "en_NZ",
+    images: [truckPhoto],
+  },
+};
 
-  // const googleReviews = await getGoogleReviews()
-  const options = await getOptions();
-  // const googleReviews = await getGoogleReviews();
+const serviceDescription = `
+  <p>Tell us what you’re moving and where it needs to go. We’ll put together a quote based on the help you need.</p>
+  <ul>
+    <li>House and flat moves</li>
+    <li>Office relocations</li>
+    <li>Furniture pickups and deliveries</li>
+    <li>Moving assistance for seniors</li>
+    <li>Backload moves</li>
+    <li>Piano and pool table moves</li>
+    <li>Rubbish removal</li>
+  </ul>
+`;
 
-  // const googleReviews = await getGoogleReviews()
-  if (!data) return { notFound: true };
-  const sections = data[0]?.acf?.layout;
-  const reviewerPics = options?.review_section_?.reviewer_pics;
+export default function Home() {
   return (
     <>
       <Header />
       <main>
-        <Layout
-          // googleReviewsData={googleReviews}
-          uspTable={options.usp_table}
-          sections={sections}
-          uspData={options.usp}
-          statsData={options.status}
-          locationsCovered={options.locations_covered}
-          hoursCalculatorData={options.hours_calculator}
-          servicesData={options.services}
-          reviewerPics={reviewerPics}
-        />
-        {/* <GoogleReviewsCarousel data={googleReviews} className="mt-24" /> */}
+        <FormSection
+          title={<>Hamilton movers.<span>New Zealand wide.</span></>}
+          description="From a single item to a full house or office, Move Masters handles the heavy lifting."
+          phone={sitePhone}
+          usp={{
+            text_usp: [
+                            { value: "$65/half hour" },
 
-        {/* <USP showTitle={true} statsArray={options.stats.items} cards={options.usp.items} title={options.usp.section_title} description={options.usp.section_description} /> */}
+              { value: "2 movers and a truck" },
+              { value: "Packing and unpacking help" },
+              { value: "Furniture wrapping and protection" },
+              { value: "WINZ quotes available" },
+            ],
+          }}
+          graphic={{
+            graphic_type: "youtube_video",
+            youtube_video: {
+              youtube_id: "WUmb5w8WuLw",
+              play_label: "Watch a customer testimonial",
+              preload: true,
+              placeholder_image: {
+                sizes: { large: truckPhoto.url },
+                alt: truckPhoto.alt,
+              },
+            },
+          }}
+        />
+        <RowSection
+          title="Move Masters moving services"
+          description={serviceDescription}
+          ctaGroup={{
+            cta: { title: "Get a free moving quote", url: "/get-free-quote" },
+            cta_type: "contained",
+          }}
+        />
+        <GoogleReviewsCarousel data={googleReviews.reviews} />
       </main>
-      <Footer
-        showFooterCta={false}
-        className="mt-32"
-        footerCtaData={options.footer_cta}
-        contactInfo={options.contact_info}
-        socialData={options.social_links}
-        certifications={options.certifications}
-      />
+      <Footer />
     </>
   );
 }

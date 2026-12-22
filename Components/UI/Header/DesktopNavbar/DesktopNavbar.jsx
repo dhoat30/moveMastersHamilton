@@ -155,7 +155,7 @@ function DesktopNavbar(props) {
                 src="/logo.png"
                 width={128 / 1.2}
                 height={53 / 1.2}
-                alt="Logo"
+                alt="Move Masters"
                 style={{ cursor: "pointer" }}
                 quality={100}
               />
@@ -179,7 +179,7 @@ function DesktopNavbar(props) {
                   variant="contained"
                   sx={{ padding: "6px 16px" }}
                 >
-                  Get Your Free Quote
+                  Get a free quote
                 </Button>
               </Link>
             </div>

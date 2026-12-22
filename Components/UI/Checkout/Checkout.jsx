@@ -33,32 +33,8 @@ export default function Checkout({ servicePackages }) {
         slug: item?.slug, // ✅ add slug for dedupe
       }));
 
-    // 2) Google Ads cookie → single selected package
-    let adsSelected = [];
-    const adsCookie = Cookies.get("googleAdsPackages");
-    if (adsCookie) {
-      try {
-        const [selectedPackage] = JSON.parse(adsCookie);
-        if (selectedPackage) {
-          adsSelected = [
-            {
-              title: `Google Ads - ${selectedPackage.name}`,
-              price: selectedPackage.price,
-              image: "/services-graphics/google-ads.jpg", // ✅ no /public
-              slug: "google-ads",
-              priceSuffix: selectedPackage.priceSuffix,
-            },
-          ];
-        }
-      } catch (e) {
-        console.error("Invalid googleAdsPackages cookie", e);
-      }
-    }
-
-    // 3) Combine + dedupe (by slug)
-    const combined = [...serviceSelected, ...adsSelected];
     const deduped = Array.from(
-      new Map(combined.map((p) => [p.slug, p])).values(),
+      new Map(serviceSelected.map((p) => [p.slug, p])).values(),
     );
 
     setSelectedPackages(deduped);

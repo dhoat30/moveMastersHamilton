@@ -1,120 +1,170 @@
 "use client";
 
-import React, { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Container from "@mui/material/Container";
-import Link from "next/link";
-import Button from "@mui/material/Button";
-import CallMadeOutlinedIcon from "@mui/icons-material/CallMadeOutlined";
-import GoogleReviewCard from "./GoogleReviewCard/GoogleReviewCard";
-import Typography from "@mui/material/Typography";
-import styles from "./GoogleReviewsCarousle.module.scss";
 import useEmblaCarousel from "embla-carousel-react";
+import GoogleReviewCard, { GoogleMark, Stars } from "./GoogleReviewCard/GoogleReviewCard";
+import { googleBusinessProfileUrl } from "@/utils/siteInfo.mjs";
+import styles from "./GoogleReviewsCarousel.module.scss";
 
-import {
-  PrevButton,
-  NextButton,
-  usePrevNextButtons,
-} from "@/Components/UI/Embla/EmblaCarouselArrowButtons";
-import {
-  DotButton,
-  useDotButton,
-} from "@/Components/UI/Embla/EmblaCarouselDotButtons";
+const MAX_REVIEWS = 20;
+
+function ArrowIcon({ direction }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d={direction === "prev" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export default function GoogleReviewsCarousel({ data }) {
-  if (!data && data.length === 0) return null;
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", loop: true });
-
-  const {
-    prevBtnDisabled,
-    nextBtnDisabled,
-    onPrevButtonClick,
-    onNextButtonClick,
-  } = usePrevNextButtons(emblaApi);
-  const { selectedIndex, scrollSnaps, onDotButtonClick } =
-    useDotButton(emblaApi);
-
-  // filter review comment
-  const filteredReviewData = data.filter((item) => {
-    return item.rating === 5 && typeof item.snippet === "string";
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    slidesToScroll: "auto",
+    containScroll: "trimSnaps",
   });
+  const [snaps, setSnaps] = useState([]);
+  const [selected, setSelected] = useState(0);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
 
-  const testimonialCardsJSX = filteredReviewData.map((item, index) => {
-    if (index > 10) return null;
-    return (
-      <GoogleReviewCard
-        key={index}
-        name={item.user.name}
-        description={item.snippet}
-        customerPic={item.user.thumbnail}
-        characterLimit={80}
-      />
-    );
-  });
+  const sync = useCallback((api) => {
+    setSnaps(api.scrollSnapList());
+    setSelected(api.selectedScrollSnap());
+    setCanPrev(api.canScrollPrev());
+    setCanNext(api.canScrollNext());
+  }, []);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    sync(emblaApi);
+    emblaApi.on("select", sync).on("reInit", sync);
+    return () => {
+      emblaApi.off("select", sync).off("reInit", sync);
+    };
+  }, [emblaApi, sync]);
+
+  const allReviews = Array.isArray(data) ? data : [];
+  const reviews = allReviews
+    .filter((item) => item.rating === 5 && typeof item.snippet === "string")
+    .slice(0, MAX_REVIEWS);
+
+  if (reviews.length === 0) return null;
+
+  const ratedReviews = allReviews.filter((item) => typeof item.rating === "number");
+  const average = ratedReviews.reduce((sum, item) => sum + item.rating, 0) / ratedReviews.length;
+  const averageLabel = average.toFixed(1);
 
   return (
-    <section className={`${styles.section}`} id="reviews">
-      <Container maxWidth="xl" className={`${styles.container}`}>
-        <div className={`${styles.titleRow}`}>
-          <Typography
-            variant="h2"
-            component="h2"
-            className="title"
-            align="center"
-          >
-            Google Reviews
-          </Typography>
-          <Typography
-            variant="body1"
-            component="p"
-            className="description mt-16"
-            align="center"
-          >
-            Explore authentic customer feedback and see why people trust us.
-            Each review reflects the quality and dedication we bring to every
-            service we provide.
-          </Typography>
-        </div>
-        <div className="carousel-wrapper embla mt-32">
-          <div className="embla__viewport" ref={emblaRef}>
-            <div className="embla__container">{testimonialCardsJSX}</div>
+    <section className={styles.section} id="reviews" aria-labelledby="reviews-title">
+      <Container maxWidth="lg">
+        <div className={styles.header}>
+          <div className={styles.heading}>
+            <p className={styles.eyebrow}>Customer reviews</p>
+            <h2 id="reviews-title" className={styles.title}>
+              Trusted by movers across Hamilton
+            </h2>
+            <p className={styles.description}>
+              Real feedback from households and businesses we&apos;ve helped move.
+            </p>
           </div>
 
-          <div className="embla__controls ">
-            <div className="embla__dots">
-              {scrollSnaps.map((_, index) => (
-                <DotButton
+          <div className={styles.summary}>
+            <GoogleMark className={styles.summaryGoogle} />
+            <div className={styles.summaryBody}>
+              <div className={styles.summaryScore}>
+                <span className={styles.score}>{averageLabel}</span>
+                <Stars rating={average} />
+              </div>
+              <a
+                className={styles.summaryLink}
+                href={googleBusinessProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {ratedReviews.length} Google reviews
+                <span className={styles.srOnly}> (opens in a new tab)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={styles.carousel}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Google reviews"
+        >
+          <div className={styles.viewport} ref={emblaRef}>
+            <div className={styles.track}>
+              {reviews.map((item, index) => (
+                <div
+                  key={item.review_id || item.link}
+                  className={styles.slide}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${reviews.length}`}
+                >
+                  <GoogleReviewCard
+                    name={item.user.name}
+                    description={item.snippet}
+                    customerPic={item.user.thumbnail}
+                    rating={item.rating}
+                    date={item.iso_date}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.controls}>
+            {snaps.length > 0 && (
+              <p className={styles.counter} aria-hidden="true">
+                <span>{selected + 1}</span> / {snaps.length}
+              </p>
+            )}
+            <div className={styles.dots}>
+              {snaps.map((_, index) => (
+                <button
                   key={index}
-                  onClick={() => onDotButtonClick(index)}
-                  className={"embla__dot".concat(
-                    index === selectedIndex ? " embla__dot--selected" : "",
-                  )}
+                  type="button"
+                  className={`${styles.dot} ${index === selected ? styles.dotActive : ""}`}
+                  onClick={() => emblaApi?.scrollTo(index)}
+                  aria-label={`Show review page ${index + 1}`}
+                  aria-current={index === selected ? "true" : undefined}
                 />
               ))}
             </div>
-            <div className="embla__buttons">
-              <PrevButton
-                onClick={onPrevButtonClick}
-                disabled={prevBtnDisabled}
-              />
-              <NextButton
-                onClick={onNextButtonClick}
-                disabled={nextBtnDisabled}
-              />
+            <div className={styles.arrows}>
+              <button
+                type="button"
+                className={styles.arrow}
+                onClick={() => emblaApi?.scrollPrev()}
+                disabled={!canPrev}
+                aria-label="Previous reviews"
+              >
+                <ArrowIcon direction="prev" />
+              </button>
+              <button
+                type="button"
+                className={styles.arrow}
+                onClick={() => emblaApi?.scrollNext()}
+                disabled={!canNext}
+                aria-label="Next reviews"
+              >
+                <ArrowIcon direction="next" />
+              </button>
             </div>
           </div>
         </div>
       </Container>
-
-      {/* <Container maxWidth="xl" className="cta-wrapper mt-16 flex justify-center flex-wrap gap-16">
-        <Link href={"https://g.page/r/CRY0fyyR4ApsEBM/review"} target="_blank">
-          <Button variant={`contained`} endIcon={<CallMadeOutlinedIcon />}>
-            Leave a Review
-          </Button>
-        </Link>
-        <Link href="/customer-reviews">
-          <Button variant={`outlined`}>Read All Reviews</Button>
-        </Link>
-      </Container> */}
     </section>
   );
 }

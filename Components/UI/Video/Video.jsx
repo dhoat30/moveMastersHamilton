@@ -1,81 +1,66 @@
-'use client'
-import React, { useState, useEffect } from "react"; 
+"use client";
+
+import { useState } from "react";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import PlayIcon from "../Icons/PlayIcon";
 import styles from "./Video.module.scss";
-const ReactPlayer = dynamic(
-  () => import("react-player").then(mod => mod.default),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
-// import BackgroundGradientHero from "../Icons/BackgroundGradientHero";
+
+const ReactPlayer = dynamic(() => import("react-player").then((mod) => mod.default), {
+  ssr: false,
+  loading: () => null,
+});
+
 export default function Video({
   videoID,
+  url,
   placeholderImage,
-  className,
+  className = "",
   showCompressedImage,
-  priority=false
+  priority = false,
+  preload = false,
+  sizes = "(max-width: 1200px) 100vw, 80vw",
+  playLabel,
 }) {
   const imageURL = showCompressedImage
-    ? placeholderImage?.sizes?.large
+    ? placeholderImage?.sizes?.large || placeholderImage?.url
     : placeholderImage?.url;
-  const [videoLoaded, setVideoLoaded] = useState(false); // New state for tracking video load
+  const [playing, setPlaying] = useState(false);
+  const source = url || `https://www.youtube.com/watch?v=${videoID}`;
 
-  // Function to load and play the video
-  const handleImageClick = () => {
-    setVideoLoaded(true);
-  };
   return (
-    <div className={`${styles.container} ${className}`}>
-      <div className={`${styles.videoWrapper}`}>
-          
-
-
-        {!videoLoaded && (
-          <>
-            <div className={`${styles.videoOverlay}`}></div>
+    <div className={`${styles.video} ${playLabel ? styles.feature : ""} ${className}`}>
+      {playing ? (
+        <ReactPlayer
+          src={source}
+          width="100%"
+          height="100%"
+          className={styles.player}
+          controls
+          playing
+        />
+      ) : (
+        <button
+          type="button"
+          className={styles.poster}
+          aria-label={playLabel || "Play video"}
+          onClick={() => setPlaying(true)}
+        >
+          {imageURL && (
             <Image
-              onClick={handleImageClick}
-              src={imageURL} // Replace with your placeholder image path
+              src={imageURL}
+              alt={placeholderImage.alt || ""}
               fill
-              alt={placeholderImage.alt}
-              style={{
-                objectFit: "cover", 
-                borderRadius: "12px"
-                // cover, contain, none
-              }}
-              sizes="(max-width: 1200px) 100vw, 80vw"
-              priority={priority}
-
+              sizes={sizes}
+              preload={preload || priority}
             />
-            <div className={`${styles.buttonStyled} flex align-center` }  onClick={handleImageClick}>
-              <PlayIcon />
-            </div  >
-          </>
-        )}
-
-        {videoLoaded && (
-          <ReactPlayer
-            src={`https://www.youtube.com/watch?v=${videoID}`}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              borderRadius: "12px",
-              overflow: "hidden",
-              background: "var(--dark-surface-container-high"
-            }}
-            width="100%"
-            height="100%"
-            controls={true}
-            playing={true}
-          />
-        )}
-        
-      </div>
+          )}
+          <span className={styles.play}>
+            <span className={styles.playIcon}><PlayArrowRoundedIcon /></span>
+            {playLabel && <span>{playLabel}</span>}
+          </span>
+        </button>
+      )}
     </div>
   );
 }

@@ -1,15 +1,15 @@
 export const revalidate = 2592000; // 30 days
 
 import { NextResponse } from 'next/server';
+import { googlePlaceId } from '@/utils/siteInfo.mjs';
 
 export async function GET() {
   try {
-    const placeId = process.env.GOOGLE_PLACE_ID;
     const apiKey = process.env.SERPAPI_API_KEY;
 
-    if (!placeId || !apiKey) {
+    if (!apiKey) {
       return NextResponse.json(
-        { error: 'Missing SERPAPI_API_KEY or GOOGLE_PLACE_ID' },
+        { error: 'Missing SERPAPI_API_KEY' },
         { status: 400 }
       );
     }
@@ -20,7 +20,7 @@ export async function GET() {
     const maxPages = 5;
 
     while (pageCount < maxPages) {
-      let apiUrl = `https://serpapi.com/search.json?engine=google_maps_reviews&place_id=${placeId}&api_key=${apiKey}&hl=en`;
+      let apiUrl = `https://serpapi.com/search.json?engine=google_maps_reviews&place_id=${googlePlaceId}&api_key=${apiKey}&hl=en`;
       if (pageToken) {
         apiUrl += `&next_page_token=${pageToken}`;
       }

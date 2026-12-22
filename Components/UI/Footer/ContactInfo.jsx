@@ -14,8 +14,10 @@ import LocalPhoneIcon from "@mui/icons-material/LocalPhone";
 import styles from "./Footer.module.scss";
 
 export default function ContactInfo({ contactInfo, className }) {
-  if (contactInfo?.info?.length === 0) return null;
-  const infoComponent = contactInfo?.info?.map((info, index) => {
+  const items = contactInfo?.info ?? [];
+  if (items.length === 0) return null;
+  const phone = items.find(({ url }) => url?.startsWith("tel:"));
+  const infoComponent = items.map((info, index) => {
     return (
       <Link href={info.url} key={index} className="info-wrapper">
         <span
@@ -35,20 +37,15 @@ export default function ContactInfo({ contactInfo, className }) {
     <>
       <Container className={`${className} ${styles.contactContainer}`}>
         <Typography variant="h6" component="div" sx={{ marginBottom: "8px" }}>
-          Contact
+          Contact Move Masters
         </Typography>
         {infoComponent}
       </Container>
-      <Fab
-        className={` ${styles.fabPhone}`}
-        href={contactInfo.info[0].url}
-        aria-label="Phone"
-      >
-        <LocalPhoneIcon
-          color="white"
-          sx={{ fontSize: "2rem", color: "white" }}
-        />
-      </Fab>
+      {phone && (
+        <Fab className={styles.fabPhone} href={phone.url} aria-label={`Call ${phone.label}`}>
+          <LocalPhoneIcon sx={{ fontSize: "2rem", color: "white" }} />
+        </Fab>
+      )}
     </>
   );
 }

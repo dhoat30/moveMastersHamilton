@@ -1,44 +1,82 @@
-.container {
+.video {
   position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #1d1334;
+}
 
-  .videoWrapper {
-    position: relative;
-    width: 100%;
-    padding-bottom: 56.25%;
-    border-radius: 12px;
-    // overflow: hidden;
-    // border: 1px solid var(--light-outline-variant);
+.player,
+.poster {
+  position: absolute;
+  inset: 0;
+}
 
+.poster {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -5px;
   }
 
-  .videoOverlay {
-    background: rgba(31, 100, 135, 0.233);
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    z-index: 8;
-    border-radius: 12px;
-
+  img {
+    object-fit: cover;
   }
 
-  .buttonStyled {
+  &::after {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(22, 12, 31, 0.72), transparent 78%);
+    content: "";
+  }
+}
 
-    svg {
-      &:hover {
-        cursor: pointer;
-      }
+.play {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font: 750 0.875rem var(--font-inter), sans-serif;
+  text-align: left;
+}
 
-      width: 72px;
-      height: 72px;
-      cursor: pointer;
+.playIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #42237a;
+}
 
+.feature {
+  aspect-ratio: 2.1;
+  border-radius: 19px;
+
+  .poster {
+    align-items: end;
+    justify-items: start;
+    padding: clamp(12px, 2vw, 20px);
+
+    img {
+      object-position: center top;
     }
   }
 
+  &:has(.player) {
+    aspect-ratio: 16 / 9;
+  }
 }

@@ -30,10 +30,12 @@ import ClearIcon from "@mui/icons-material/Close";
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
 const MenuProps = {
-  PaperProps: {
-    style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 250,
+  slotProps: {
+    paper: {
+      style: {
+        maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+        width: 250,
+      },
     },
   },
 };
@@ -204,12 +206,14 @@ export default function Input({
             value={value ? value : min}
             size="small"
             onChange={onChange}
-            inputProps={{
-              step: 1,
-              min: min,
-              max: max,
-              type: "number",
-              "aria-labelledby": "input-slider",
+            type="number"
+            slotProps={{
+              htmlInput: {
+                step: 1,
+                min,
+                max,
+                "aria-labelledby": "input-slider",
+              },
             }}
           />
         </div>
@@ -285,13 +289,13 @@ export default function Input({
           onClose={() => setOpen(false)}
           color="secondary"
           slotProps={{
+            field: { readOnly: true },
             textField: {
               color: "secondary",
               variant: "outlined",
               fullWidth: true,
               helperText: isInvalid ? errorMessage : "",
               error: isInvalid,
-              inputProps: { readOnly: true },
               onClick: () => setOpen(true),
               onKeyDown: (e) => {
                 if (e.key === "Enter" || e.key === " ") setOpen(true);

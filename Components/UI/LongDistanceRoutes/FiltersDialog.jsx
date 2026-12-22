@@ -31,13 +31,12 @@ export default function FiltersDialog({
   const handleApply = () => onClose();
 
   return (
-    <Dialog fullScreen={fullScreen} open={open} onClose={onClose}   PaperProps={{
-    sx: {
-      width: "100%",              // ensures it expands to full available width
-           // tweak this manually if you prefer a custom width
-      borderRadius: 3,
-    },
-  }}>
+    <Dialog
+      fullScreen={fullScreen}
+      open={open}
+      onClose={onClose}
+      slotProps={{ paper: { sx: { width: "100%", borderRadius: 3 } } }}
+    >
       <AppBar position="sticky" color="default" elevation={0}>
         <Toolbar>
           <IconButton edge="start" onClick={onClose} aria-label="close">

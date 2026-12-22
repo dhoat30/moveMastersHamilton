@@ -1,88 +1,94 @@
 import Container from "@mui/material/Container";
-import Typography from "@mui/material/Typography";
+import LocalPhoneRoundedIcon from "@mui/icons-material/LocalPhoneRounded";
 import Paper from "@mui/material/Paper";
-import HeroUSP from "../../../USP/HeroUSP";
+import Typography from "@mui/material/Typography";
 import Image from "next/image";
-import BeforeAfter from "../../../BeforeAfterSlider/BeforeAfter";
 import GetQuoteForm from "@/Components/UI/Forms/GetQuoteForm";
-import Video from "@/Components/UI/Video/Video";
+import BeforeAfter from "../../../BeforeAfterSlider/BeforeAfter";
+import HeroUSP from "../../../USP/HeroUSP";
+import Video from "../../../Video/Video";
 import styles from "./FormSection.module.scss";
-export default function FormSection({ title, description, usp, graphic }) {
-  let graphicComponent = null;
 
-  if (graphic.graphic_type === "image" && graphic.image) {
-    const paddingBottom = (graphic.image.height / graphic.image.width) * 100;
-    graphicComponent = (
-      <div
-        className="image-wrapper border-radius-12"
-        style={{ paddingBottom: `${paddingBottom}%` }}
-      >
-        <Image
-          src={graphic.image.url}
-          alt={graphic.image.alt}
-          fill
-          sizes="(max-width: 1000px) 100vw, 50vw"
-          priority
-        />
-      </div>
+export default function FormSection({ title, description, usp, graphic, phone }) {
+  let media;
+
+  if (graphic?.graphic_type === "image" && graphic.image) {
+    const image = graphic.image;
+    media = (
+      <Image
+        src={image.url}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        sizes="(max-width: 900px) 100vw, 600px"
+        className={styles.image}
+      />
     );
   }
-  if (graphic.graphic_type === "before_after") {
-    graphicComponent = (
-      <div className="border-radius-12 overflow-hidden">
-        <BeforeAfter
-          data={{
-            beforeImage: graphic.before_after_image.before,
-            afterImage: graphic.before_after_image.after,
-          }}
-        />
-      </div>
+
+  if (graphic?.graphic_type === "before_after") {
+    media = (
+      <BeforeAfter
+        data={{
+          beforeImage: graphic.before_after_image.before,
+          afterImage: graphic.before_after_image.after,
+        }}
+      />
     );
   }
-  if (graphic.graphic_type === "video") {
-    graphicComponent = (
+
+  if (graphic?.graphic_type === "video") {
+    media = (
       <Video
-        videoHosted={"self"}
         url={graphic.video.video.url}
         placeholderImage={graphic.video.placeholder_image}
-        showCompressedImage={true}
+        showCompressedImage
       />
     );
   }
-  if (graphic.graphic_type === "youtube_video") {
-    graphicComponent = (
+
+  if (graphic?.graphic_type === "youtube_video") {
+    const video = graphic.youtube_video;
+    media = (
       <Video
-        videoHosted={"youtube"}
-        videoID={graphic.youtube_video.youtube_id}
-        placeholderImage={graphic.youtube_video.placeholder_image}
-        showCompressedImage={true}
+        videoID={video.youtube_id}
+        placeholderImage={video.placeholder_image}
+        playLabel={video.play_label}
+        preload={video.preload}
+        sizes="(max-width: 900px) 100vw, 630px"
+        showCompressedImage
       />
     );
   }
+
   return (
-    <section className={`${styles.section}`}>
-      <Container maxWidth="lg" className={`${styles.container}`}>
-        <div className={`${styles.grid} grid gap-40`}>
-          <div className={`${styles.contentWrapper} border-radius-12`}>
-            <Typography component={"h1"} variant={"h3"} className="title">
+    <section className={styles.section} aria-labelledby="moving-hero-title">
+      <Container maxWidth="lg">
+        <div className={styles.grid}>
+          <div className={styles.intro}>
+            <Typography id="moving-hero-title" component="h1" className={styles.title}>
               {title}
             </Typography>
-            <Typography
-              component={"div"}
-              variant={"body1"}
-              className="description mt-16"
-            >
+            <Typography component="p" className={styles.description}>
               {description}
             </Typography>
-            <HeroUSP data={usp} className="mb-16" twoColumnsGrid={true} />
-            {graphicComponent}
+            <HeroUSP data={usp} className={styles.benefits} twoColumnsGrid />
+            {phone && (
+              <a className={styles.phone} href={phone.url}>
+                <span className={styles.phoneIcon} aria-hidden="true">
+                  <LocalPhoneRoundedIcon fontSize="inherit" />
+                </span>
+                <span className={styles.phoneText}>
+                  <span className={styles.phoneKicker}>Prefer to talk?</span>
+                  <span className={styles.phoneNumber}>Call {phone.label}</span>
+                </span>
+              </a>
+            )}
           </div>
-          <Paper
-            className={`${styles.formWrapper} border-radius-12`}
-            variant="outlined"
-          >
-            <GetQuoteForm hideTitle={true} />
+          <Paper elevation={0} className={styles.formCard}>
+            <GetQuoteForm className={styles.quoteForm} />
           </Paper>
+          {media && <div className={styles.media}>{media}</div>}
         </div>
       </Container>
     </section>

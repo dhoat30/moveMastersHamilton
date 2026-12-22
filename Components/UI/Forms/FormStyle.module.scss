@@ -1,9 +1,153 @@
-.container{
-    padding: 0 !important;
-      .inputWrapper {
-        background: var(--light--surface-container);
-        border-radius: 12px;
-      
-      }
-    
+.container {
+  padding: 0 !important;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+  color: #655778;
+  white-space: nowrap;
+}
+
+.progressTrack {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+
+  span {
+    flex: 1;
+    height: 4px;
+    border-radius: 10px;
+    background: #ece7f5;
+  }
+
+  span:first-child,
+  &[data-step="2"] span {
+    background: #6a43c5;
+  }
+}
+
+.inputWrapper .stepHeading {
+  margin-bottom: 12px;
+  color: #28203a;
+  font-weight: 700;
+}
+
+.inputWrapper .moveOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.moveOptions .moveOption {
+  position: relative;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 84px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e6dff0;
+  border-radius: 12px;
+  background: #faf8fd;
+
+  :global(.MuiRadio-root) {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+  }
+
+  &:hover,
+  &:has(input:checked) {
+    border-color: #7556c6;
+    background: #f1ebff;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid #5933b2;
+    outline-offset: 2px;
+  }
+}
+
+.moveLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  color: #2e2443;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 700;
+
+  svg {
+    color: #5933b2;
+    font-size: 22px;
+  }
+}
+
+.inputWrapper .continue {
+  position: relative;
+  margin-top: 16px;
+  padding-inline: 32px;
+
+  :global(.MuiButton-endIcon) {
+    position: absolute;
+    right: 16px;
+  }
+}
+
+.quoteSupport {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.callLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-block: 8px;
+  color: #492490;
+  font-size: 0.94rem;
+  line-height: 1.35;
+  font-weight: 600;
+  text-underline-offset: 4px;
+
+  svg {
+    flex: none;
+    font-size: 1.2rem;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  & + .reassurance {
+    margin-top: 8px;
+  }
+}
+
+.reassurance {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #e6dff0;
+  color: #382557;
+}
+
+.reassurance .privacyNote {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: #655778;
+  font-size: 0.8rem;
+
+  svg {
+    flex: none;
+    font-size: 1rem;
+  }
 }

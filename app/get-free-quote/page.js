@@ -1,41 +1,35 @@
-export const revalidate = 2592000; // applies to both page and metadata
-
 import Header from "@/Components/UI/Header/Header";
-import {
-  getSinglePostData,
-  getGoogleReviews,
-  getOptions,
-} from "@/utils/fetchData";
 import Footer from "@/Components/UI/Footer/Footer";
-
 import GetQuoteForm from "@/Components/UI/Forms/GetQuoteForm";
 import BreadcrumbHero from "@/Components/UI/Hero/BreadcrumbHero";
-export async function generateMetadata(props, parent) {
-  // optionally access and extend (rather than replace) parent metadata
+import { siteName } from "@/utils/siteInfo.mjs";
 
-  return {
-    title: "Get Free Quote",
-    metadataBase: new URL(process.env.siteUrl),
-    openGraph: {
-      title: "Get Free Quote",
+const title = "Get a free moving quote";
+const description =
+  "Share your pickup and delivery details so Move Masters can put together your quote.";
 
-      siteName: process.env.siteName,
+export const metadata = {
+  title,
+  description,
+  alternates: { canonical: "/get-free-quote" },
+  openGraph: {
+    title: `${title} | ${siteName}`,
+    description,
+    siteName,
+    url: "/get-free-quote",
+    type: "website",
+    locale: "en_NZ",
+  },
+};
 
-      type: "website",
-    },
-  };
-}
-
-export default async function Home() {
+export default function QuotePage() {
   return (
     <>
       <Header />
       <main>
-        <BreadcrumbHero title="Get Your Free Quote" />
-
-        {/* <USP showTitle={true} statsArray={options.stats.items} cards={options.usp.items} title={options.usp.section_title} description={options.usp.section_description} /> */}
+        <BreadcrumbHero title={title} description={description} />
         <section className="container max-width-sm mt-32 mb-32">
-          <GetQuoteForm hideTitle={true} />
+          <GetQuoteForm hideTitle />
         </section>
       </main>
       <Footer />

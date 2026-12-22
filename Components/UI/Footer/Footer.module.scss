@@ -30,6 +30,7 @@ margin-top: -1px;
         .linksContainer {
           .menuList {
             list-style: none !important;
+            padding: 0;
             .link {
               display: block;
               margin: 0;
@@ -82,13 +83,6 @@ margin-top: -1px;
 .copyrightWrapper{ 
   background: var(--light-surface-container-highest); 
   border-top: 1px solid var(--light-outline-variant); 
-  .webduelLabel{ 
-    color: var(--light-primary); 
-    text-decoration: underline;
-    .duel{ 
-      font-weight: 700;
-    }
-  }
 }
 
 .fabPhone{ 

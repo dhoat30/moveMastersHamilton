@@ -8,6 +8,15 @@ import { Manrope, Inter } from "next/font/google";
 // import {AppRouterCacheProvider} from "@mui/material-nextjs/v15-appRouter"
 import ClientProvider from "@/Providers/ClientProvider";
 import Script from "next/script";
+import { siteName, siteUrl } from "@/utils/siteInfo.mjs";
+
+export const metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${siteName} Hamilton`,
+    template: `%s | ${siteName}`,
+  },
+};
 
 // fonts settings
 
@@ -29,7 +38,7 @@ export default function RootLayout({ children }) {
   const GTM_ID = process.env.GTM_ID;
 
   return (
-    <html lang="en">
+    <html lang="en-NZ">
       <Script
         id="gtm-script"
         strategy="lazyOnload" // or "lazyOnload" if you prefer

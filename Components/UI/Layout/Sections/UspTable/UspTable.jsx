@@ -5,6 +5,7 @@ import Image from "next/image";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import Button from "@mui/material/Button";
+import { siteName } from "@/utils/siteInfo.mjs";
 
 export default function UspTable({ uspTableData }) {
     if(uspTableData === undefined) return null;
@@ -41,7 +42,7 @@ export default function UspTable({ uspTableData }) {
               fill 
             /> */}
              <Typography variant="h6" component="div" align="center" className={`${styles.text}`}>
-              PRIME MOVERS
+              {siteName}
             </Typography>
           </div>
           <div

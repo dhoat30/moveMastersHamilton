@@ -173,7 +173,7 @@ export default function MobileNavbar(props) {
                       src="/logo.png"
                       width={128 / 1.4}
                       height={53 / 1.4}
-                      alt="Logo"
+                      alt="Move Masters"
                       style={{ cursor: "pointer" }}
                       quality={100}
                     />
@@ -230,7 +230,7 @@ export default function MobileNavbar(props) {
               onClick={handleDrawerClose}
               sx={{ width: "100%" }}
             >
-              Get Your Free Quote
+              Get a free quote
             </Button>
           </Link>
         </Drawer>

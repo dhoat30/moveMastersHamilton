@@ -83,17 +83,19 @@ export default function CalculatorUI({
         displayEmpty
         inputProps={{ "aria-label": "Without label" }}
         MenuProps={{
-          PaperProps: {
-            sx: {
-              backgroundColor: "var(--dark-inverse-primary)",
-              "& .MuiList-root": {
+          slotProps: {
+            paper: {
+              sx: {
                 backgroundColor: "var(--dark-inverse-primary)",
-              },
-              "& .MuiMenuItem-root": {
-                color: "#ffffff", // text color
+                "& .MuiList-root": {
+                  backgroundColor: "var(--dark-inverse-primary)",
+                },
+                "& .MuiMenuItem-root": {
+                  color: "#ffffff", // text color
 
-                "&.Mui-selected": {
-                  color: "#ffffff", // selected text color
+                  "&.Mui-selected": {
+                    color: "#ffffff", // selected text color
+                  },
                 },
               },
             },
